@@ -607,3 +607,53 @@ body.side-red .legend-boundary {
         font-size: 13px;
     }
 }
+
+/* COMPONENT POP-UP (opens on top of the diagram) */
+
+.component-popup {
+    box-sizing: border-box;
+    width: min(480px, calc(100vw - 32px));
+    padding: 24px 24px 20px;
+    border: 1px solid var(--rule);
+    border-top: 6px solid var(--blue);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.component-popup::backdrop {
+    background: rgba(28, 43, 46, 0.45);
+}
+
+.component-popup h2 {
+    margin: 0 0 10px;
+    color: var(--blue);
+}
+
+.component-popup h3 {
+    margin: 16px 0 4px;
+    font-size: 16px;
+}
+
+.component-popup p,
+.component-popup ul {
+    margin: 0 0 10px;
+}
+
+.popup-close {
+    margin-top: 8px;
+}
+
+body.side-red .component-popup {
+    border-top-color: var(--red);
+}
+
+body.side-red .component-popup h2 {
+    color: var(--red);
+}
+
+/* The details are only shown in the pop-up */
+.dfd-details[hidden] {
+    display: none;
+}
