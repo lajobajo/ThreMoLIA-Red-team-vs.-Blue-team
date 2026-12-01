@@ -3,6 +3,8 @@
 Node ids match the section ids in templates/dfd.html.
 """
 
+import random
+
 # Story names. Change them here and they change everywhere in the game.
 HOSPITAL = "Placeholder hospital"
 CITY = "Placeholder city"
@@ -23,7 +25,7 @@ NODES = {
     "management": "Management Staff",
 }
 
-# Attacks Red can pick. "targets" are the nodes the attack can be aimed at.
+# Attacks the computer can pick for Red. "targets" are the nodes the attack can be aimed at.
 ATTACKS = {
     "sql_injection": {
         "name": "SQL Injection",
@@ -135,23 +137,17 @@ MITIGATIONS = {
 }
 
 
-def validate_red_attacks(picks):
-    """Return an error message, or None if Red's picks are valid."""
-    if len(picks) != ATTACKS_PER_GAME:
-        return f"Pick exactly {ATTACKS_PER_GAME} attacks."
+def random_red_attacks():
+    """Pick the computer's attacks: random attacks, each on a valid target.
 
-    seen = set()
-    for pick in picks:
-        attack = ATTACKS.get(pick["attack"])
-        if attack is None or pick["target"] not in attack["targets"]:
-            return "Every attack needs a valid target."
+    The same attack is never picked twice on the same target.
+    """
+    options = []
+    for id, attack in ATTACKS.items():
+        for target in attack["targets"]:
+            options.append({"attack": id, "target": target})
 
-        key = (pick["attack"], pick["target"])
-        if key in seen:
-            return "You can't pick the same attack on the same target twice."
-        seen.add(key)
-
-    return None
+    return random.sample(options, ATTACKS_PER_GAME)
 
 
 def validate_blue_mitigations(picks, budget):

@@ -17,13 +17,12 @@
 
 <body class="side-{{ team }}">
 <div class="container">
-    {% set step = 1 if team == "blue" else 2 %}
+    {% set step = 1 %}
     {% include "_steps.html" %}
     <div class="round">
         Round {{ round_number }}
     </div>
 
-{% if team == "blue" %}
     <div class="team blue">
         <h1>Blue team</h1>
         <p>IT security, {{ hospital }}</p>
@@ -232,82 +231,6 @@
 </button>
 </form>
 </div>
-{% else %}
-    <div class="team red">
-        <h1>Red team</h1>
-        <p>{{ attacker_group }}</p>
-    </div>
-    <div class="action-form">
-        <h2>Choose your attacks</h2>
-
-        <!-- Story for this step -->
-        <div class="story">
-            <p>
-                Your contact wants the patient records from {{ hospital }}.
-                The hospital is new, so its security is still weak,
-                but the IT team is already working on it.
-            </p>
-            <p>
-                Study the DFD and look for the weak spots.
-                The dashed lines are trust boundaries, where data enters from less trusted places.
-            </p>
-        </div>
-        {% if not red_locked %}
-            {% for message in get_flashed_messages() %}
-                <p class="error">{{ message }}</p>
-            {% endfor %}
-            <p>
-                Choose a target, then choose how to attack it.
-                You have time for {{ attacks_per_game }} attacks before they notice you.
-            </p>
-            <br>
-            <form
-                action="{{ url_for('red_action') }}"
-                method="POST"
-            >
-                {% for i in range(1, attacks_per_game + 1) %}
-                <div class="pick-row">
-                    <select name="target_{{ i }}" class="target-select" required>
-                        <option value="">Select target</option>
-                        {% for target in attacks_by_target %}
-                        <option value="{{ target }}">
-                            {{ nodes[target] }}
-                        </option>
-                        {% endfor %}
-                    </select>
-                    <select name="attack_{{ i }}" class="attack-select" required disabled>
-                        <option value="">Select attack</option>
-                        {% for id, attack in attacks.items() %}
-                        <option
-                            value="{{ id }}"
-                            data-targets="{{ attack.targets | join(' ') }}"
-                        >
-                            {{ attack.name }} ({{ attack.stride }})
-                        </option>
-                        {% endfor %}
-                    </select>
-                </div>
-                {% endfor %}
-
-                <br>
-                <button type="submit" class="lock-button">
-                    Lock attacks
-                </button>
-
-            </form>
-
-        {% else %}
-            <h3>Attacks locked</h3>
-            {% for pick in red_attacks %}
-            <p>
-                {{ attacks[pick.attack].name }}
-                &rarr;
-                {{ nodes[pick.target] }}
-            </p>
-            {% endfor %}
-        {% endif %}
-    </div>
-{% endif %}
 
     <div class="buttons">
         <!-- Open DFD -->
@@ -324,11 +247,7 @@
         </form>
 
         <!-- End Turn -->
-        {% if team == "blue" %}
-            {% set turn_locked = blue_threat_model_locked %}
-        {% else %}
-            {% set turn_locked = red_locked %}
-        {% endif %}
+        {% set turn_locked = blue_threat_model_locked %}
         <form
             action="{{ url_for('end_turn') }}"
             method="POST"
@@ -347,29 +266,6 @@
     {% endif %}
 </div>
 
-<script>
-    // Only offer the attacks that can be aimed at the chosen target.
-    document.querySelectorAll(".pick-row").forEach((row) => {
-        const targetSelect = row.querySelector(".target-select");
-        const attackSelect = row.querySelector(".attack-select");
-
-        if (!targetSelect || !attackSelect) {
-            return;
-        }
-
-        targetSelect.addEventListener("change", () => {
-            const target = targetSelect.value;
-
-            attackSelect.value = "";
-            attackSelect.disabled = !target;
-            attackSelect.querySelectorAll("option[data-targets]").forEach((option) => {
-                const matches = option.dataset.targets.split(" ").includes(target);
-                option.hidden = !matches;
-                option.disabled = !matches;
-            });
-        });
-    });
-</script>
 
 </body>
 </html>

@@ -32,13 +32,6 @@ def home():
     if session.get("phase") == "intro":
         return render_template("intro.html")
 
-    if session.get("phase") == "handover":
-        return render_template(
-            "handover.html",
-            next_team=session["next_team"],
-            round_number=session["round"]
-        )
-
     if session.get("phase") == "result":
         return render_template(
             "result.html",
@@ -75,12 +68,8 @@ def home():
             "blue_threat_model_locked",
             False
         ),
-        red_attacks=session.get("red_attacks", []),
-        red_locked=session.get("red_locked", False),
         attacks=game_data.ATTACKS,
-        attacks_by_target=game_data.ATTACKS_BY_TARGET,
-        nodes=game_data.NODES,
-        attacks_per_game=game_data.ATTACKS_PER_GAME
+        nodes=game_data.NODES
     )
 
 
@@ -98,9 +87,8 @@ def start():
     session["blue_threat_model_locked"] = False
     session["blue_mitigations"] = []
     session["blue_mitigations_locked"] = False
-# Red Team state
+# Red Team state (the computer picks the attacks after Blue's threat model)
     session["red_attacks"] = []
-    session["red_locked"] = False
 
 
     return redirect(url_for("home"))
@@ -167,32 +155,6 @@ def blue_threat_model():
 
     return redirect(url_for("home"))
 
-@app.route("/red-action", methods=["POST"])
-def red_action():
-    if not session.get("game_started"):
-        return redirect(url_for("home"))
-
-    if session.get("current_team") != "red" or session.get("red_locked"):
-        return redirect(url_for("home"))
-
-    picks = []
-    for i in range(1, game_data.ATTACKS_PER_GAME + 1):
-        picks.append({
-            "attack": request.form.get(f"attack_{i}", ""),
-            "target": request.form.get(f"target_{i}", "")
-        })
-
-    error = game_data.validate_red_attacks(picks)
-
-    if error:
-        flash(error)
-        return redirect(url_for("home"))
-
-    session["red_attacks"] = picks
-    session["red_locked"] = True
-
-    return redirect(url_for("home"))
-
 @app.route("/blue-mitigations", methods=["POST"])
 def blue_mitigations():
     if not session.get("game_started"):
@@ -229,43 +191,22 @@ def end_turn():
     if not session.get("game_started"):
         return redirect(url_for("home"))
 
-    current_team = session["current_team"]
-
-    if current_team == "blue" and session.get("blue_step") == "mitigation":
+    if session.get("blue_step") == "mitigation":
         # Blue must lock mitigations before the game is decided
         if not session.get("blue_mitigations_locked"):
             return redirect(url_for("home"))
 
         session["phase"] = "result"
 
-    elif current_team == "blue":
-
+    else:
         # Blue must lock the threat model before ending the turn
         if not session.get("blue_threat_model_locked"):
             return redirect(url_for("home"))
 
-        session["next_team"] = "red"
-        session["phase"] = "handover"
-
-    else:
-        # Red must make a choice before ending the turn
-        if not session.get("red_locked"):
-            return redirect(url_for("home"))
-
-        # Blue picks mitigations next, in the same round
+        # The computer plays Red and picks its attacks now.
+        # Blue does not see them until the result.
+        session["red_attacks"] = game_data.random_red_attacks()
         session["blue_step"] = "mitigation"
-        session["next_team"] = "blue"
-        session["phase"] = "handover"
-
-    return redirect(url_for("home"))
-
-@app.route("/continue", methods=["POST"])
-def continue_game():
-    if not session.get("game_started"):
-        return redirect(url_for("home"))
-
-    session["current_team"] = session["next_team"]
-    session["phase"] = "turn"
 
     return redirect(url_for("home"))
 

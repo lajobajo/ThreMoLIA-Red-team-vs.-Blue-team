@@ -39,15 +39,15 @@
         <div class="role red">
             <h2>Red team</h2>
             <p>
-                You are a hacker working for {{ attacker_group }}, a criminal group.
-                A contact on the dark web wants the patient records.
-                Get in before the hospital can protect itself.
+                {{ attacker_group }} is a criminal group. A contact on the dark web
+                wants the patient records, and they want in before the hospital
+                can protect itself. The computer plays the Red team.
             </p>
         </div>
     </div>
 
     <p class="intro-next">
-        Blue team plays first. Red team, look away from the screen.
+        You play the Blue team. The attackers strike after your turn.
     </p>
 
     <form action="{{ url_for('begin') }}" method="POST">
