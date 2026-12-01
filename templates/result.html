@@ -53,6 +53,12 @@
                 {% else %}
                 <span class="fail">Succeeded.</span> Nothing stopped it.
                 {% endif %}
+                <br>
+                {% if attack.identified %}
+                <span class="ok">You identified this threat.</span>
+                {% else %}
+                <span class="fail">You missed this threat.</span>
+                {% endif %}
             </p>
         </li>
         {% endfor %}
@@ -82,6 +88,14 @@
             </p>
         </div>
         {% endif %}
+
+        <div class="panel">
+            <h2>Blue team's threat model</h2>
+            <p>
+                {{ result.identified }} of {{ result.attacks|length }}
+                attacks were identified in the threat model.
+            </p>
+        </div>
 
         <div class="panel">
             <h2>Blue team's mitigations</h2>

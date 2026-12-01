@@ -38,7 +38,8 @@ def home():
             round_number=session["round"],
             result=game_data.resolve(
                 session["red_attacks"],
-                session["blue_mitigations"]
+                session["blue_mitigations"],
+                session.get("blue_threats", [])
             ),
             budget=session["blue_budget"]
         )
@@ -69,6 +70,7 @@ def home():
             False
         ),
         attacks=game_data.ATTACKS,
+        attacks_by_target=game_data.ATTACKS_BY_TARGET,
         nodes=game_data.NODES
     )
 
@@ -110,48 +112,25 @@ def blue_threat_model():
     if not session.get("game_started"):
         return redirect(url_for("home"))
 
-    if session.get("current_team") != "blue":
+    if (
+        session.get("current_team") != "blue"
+        or session.get("blue_threat_model_locked")
+    ):
         return redirect(url_for("home"))
 
-    action = request.form.get("action")
+    threats = []
+    for value in request.form.getlist("threat"):
+        attack, _, target = value.partition("|")
+        threats.append({"attack": attack, "target": target})
 
-    threat = request.form.get("threat", "").strip()
-    target = request.form.get("target", "").strip()
-    stride = request.form.get("stride", "").strip()
+    error = game_data.validate_blue_threats(threats)
 
-    threats = session.get("blue_threats", [])
-
-    # Add threat
-    if action == "add":
-
-        if threat and target and stride:
-            threats.append({
-                "threat": threat,
-                "target": target,
-                "stride": stride
-            })
-
-        session["blue_threats"] = threats
-
+    if error:
+        flash(error)
         return redirect(url_for("home"))
 
-    # Lock threat model
-    if action == "lock":
-
-        if threat and target and stride:
-            threats.append({
-                "threat": threat,
-                "target": target,
-                "stride": stride
-            })
-
-        if not threats:
-            return redirect(url_for("home"))
-
-        session["blue_threats"] = threats
-        session["blue_threat_model_locked"] = True
-
-        return redirect(url_for("home"))
+    session["blue_threats"] = threats
+    session["blue_threat_model_locked"] = True
 
     return redirect(url_for("home"))
 

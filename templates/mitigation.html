@@ -39,9 +39,9 @@
             <tbody>
                 {% for threat in blue_threats %}
                 <tr>
-                    <td>{{ threat.threat }}</td>
-                    <td>{{ threat.target }}</td>
-                    <td>{{ threat.stride }}</td>
+                    <td>{{ attacks[threat.attack].name }}</td>
+                    <td>{{ nodes[threat.target] }}</td>
+                    <td>{{ attacks[threat.attack].stride }}</td>
                 </tr>
                 {% endfor %}
             </tbody>

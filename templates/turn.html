@@ -38,8 +38,9 @@
               You don't know who they are yet, but they will look for a way in.
           </p>
           <p>
-              For each threat you find, write what could happen,
-              which part of the system it targets, and its STRIDE category.
+              Tick every threat you think could happen to each part of the system.
+              Pick as many as you want &mdash; you don't need to know which
+              STRIDE category they belong to, the game already knows that.
           </p>
       </div>
 
@@ -104,8 +105,8 @@
 
               <p>
                   STRIDE is a checklist of six kinds of threats.
-                  Pick the one that best describes what the attacker wants to do,
-                  and write its name in the STRIDE column.
+                  Every threat you can pick below already belongs to one of these categories,
+                  so you don't have to label it yourself.
               </p>
 
               <table class="stride-table">
@@ -149,87 +150,57 @@
                       </tr>
                   </tbody>
               </table>
-
-              <p>
-                  <b>Example row for your table:</b>
-                  Threat "An attacker steals patient records",
-                  target "Bookings Database",
-                  STRIDE "Information disclosure".
-              </p>
           </details>
 
       </div>
+
+      {% if not blue_threat_model_locked %}
+      {% for message in get_flashed_messages() %}
+          <p class="error">{{ message }}</p>
+      {% endfor %}
+
       <form
           action="{{ url_for('blue_threat_model') }}"
           method="POST"
       >
-          <table class="threat-table">
-        <thead>
-            <tr>
-                <th>Threat</th>
-                <th>Target</th>
-                <th>STRIDE</th>
-            </tr>
-        </thead>
-<tbody>
-    {% for threat in blue_threats %}
-    <tr>
-        <td>
-            {{ threat.threat }}
-        </td>
-        <td>
-            {{ threat.target }}
-        </td>
-        <td>
-            {{ threat.stride }}
-        </td>
-    </tr>
-    {% endfor %}
+          <p>Tick every threat you think applies to each part of the system.</p>
 
-    <tr>
-        <td>
-            <input
-                type="text"
-                name="threat"
-                placeholder="Enter threat"
-            >
-        </td>
-        <td>
-            <input
-                type="text"
-                name="target"
-                placeholder="Enter target"
-            >
-        </td>
-        <td>
-            <input
-                type="text"
-                name="stride"
-                placeholder="e.g. Tampering"
-            >
-        </td>
-    </tr>
-</tbody>
-    </table>
-    <br>
-    <button
-    type="submit"
-    name="action"
-    value="add"
->
-    Add threat
-</button>
-    <br><br>
+          {% for node, attack_ids in attacks_by_target.items() %}
+          <fieldset>
+              <legend>{{ nodes[node] }}</legend>
 
-<button
-    type="submit"
-    name="action"
-    value="lock"
-    class="lock-button"
->
-    Lock threat model
-</button>
-</form>
+              {% for id in attack_ids %}
+              <label class="check">
+                  <input
+                      type="checkbox"
+                      name="threat"
+                      value="{{ id }}|{{ node }}"
+                  >
+                  {{ attacks[id].name }}
+                  <span class="muted">({{ attacks[id].stride }})</span>
+              </label>
+              {% endfor %}
+          </fieldset>
+          {% endfor %}
+
+          <br>
+          <button
+              type="submit"
+              class="lock-button"
+          >
+              Lock threat model
+          </button>
+      </form>
+      {% else %}
+      <h3>Threat model locked</h3>
+      {% for threat in blue_threats %}
+      <p>
+          {{ attacks[threat.attack].name }}
+          &rarr;
+          {{ nodes[threat.target] }}
+      </p>
+      {% endfor %}
+      {% endif %}
 </div>
 
     <div class="buttons">

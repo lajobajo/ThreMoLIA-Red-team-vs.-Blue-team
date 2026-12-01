@@ -150,6 +150,25 @@ def random_red_attacks():
     return random.sample(options, ATTACKS_PER_GAME)
 
 
+def validate_blue_threats(picks):
+    """Return an error message, or None if Blue's threat picks are valid."""
+    if not picks:
+        return "Pick at least one threat."
+
+    seen = set()
+    for pick in picks:
+        attack = ATTACKS.get(pick["attack"])
+        if attack is None or pick["target"] not in attack["targets"]:
+            return "Every threat needs a valid target."
+
+        key = (pick["attack"], pick["target"])
+        if key in seen:
+            return "You can't pick the same threat on the same target twice."
+        seen.add(key)
+
+    return None
+
+
 def validate_blue_mitigations(picks, budget):
     """Return an error message, or None if Blue's picks are valid."""
     if not picks:
@@ -175,8 +194,11 @@ def validate_blue_mitigations(picks, budget):
     return None
 
 
-def resolve(red_attacks, blue_mitigations):
+def resolve(red_attacks, blue_mitigations, blue_threats=None):
     """Compare Red's attacks with Blue's mitigations and decide the winner."""
+    blue_threats = blue_threats or []
+    identified = {(t["attack"], t["target"]) for t in blue_threats}
+
     attack_results = []
     mitigation_results = [
         {
@@ -204,15 +226,18 @@ def resolve(red_attacks, blue_mitigations):
             "target": NODES[pick["target"]],
             "blocked": bool(blocked_by),
             "blocked_by": blocked_by,
+            "identified": (pick["attack"], pick["target"]) in identified,
         })
 
     blocked_count = sum(1 for r in attack_results if r["blocked"])
+    identified_count = sum(1 for r in attack_results if r["identified"])
 
     return {
         "attacks": attack_results,
         "mitigations": mitigation_results,
         "blocked": blocked_count,
         "succeeded": len(attack_results) - blocked_count,
+        "identified": identified_count,
         "winner": (
             "blue" if blocked_count >= BLUE_WINS_IF_BLOCKED_AT_LEAST else "red"
         ),
