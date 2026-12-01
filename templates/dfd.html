@@ -7,7 +7,7 @@
     <title>ThreMoLIA - DFD</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=2) }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='dfd.css', v=13) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dfd.css', v=14) }}">
 </head>
 <body class="side-{{ team }}">
 
@@ -20,7 +20,7 @@
 
     <div class="dfd-intro">
         <h1>Data Flow Diagram</h1>
-        <p>Click a component to read about it. The details open on top of the diagram.</p>
+        <p>Click a component to read about it. Click inside a dashed area to see what that trust boundary means.</p>
     </div>
 
     <div class="panel dfd-panel">
@@ -52,15 +52,15 @@
 
             <text class="boundary-title" x="248" y="12">Appointment reminder</text>
 
-            <rect class="trust-area" x="47" y="57" width="331" height="291" rx="40"></rect>
+            <rect class="trust-area" data-boundary="tb-public" x="47" y="57" width="331" height="291" rx="40"></rect>
             <text class="boundary-title" x="64" y="82">External / Public trust boundary</text>
-            <rect class="trust-area" x="417" y="57" width="341" height="412" rx="40"></rect>
+            <rect class="trust-area" data-boundary="tb-internal" x="417" y="57" width="341" height="412" rx="40"></rect>
             <text class="boundary-title" x="480" y="82">Hospital Internal Network trust boundary</text>
-            <rect class="trust-area" x="778" y="61" width="180" height="142" rx="20"></rect>
+            <rect class="trust-area" data-boundary="tb-third-party" x="778" y="61" width="180" height="142" rx="20"></rect>
             <text class="boundary-title" x="793" y="85">Third party API</text>
-            <rect class="trust-area" x="47" y="388" width="331" height="320" rx="40"></rect>
+            <rect class="trust-area" data-boundary="tb-chatbot" x="47" y="388" width="331" height="320" rx="40"></rect>
             <text class="boundary-title" x="72" y="413">AI Chatbot</text>
-            <rect class="trust-area" x="417" y="505" width="341" height="203" rx="32"></rect>
+            <rect class="trust-area" data-boundary="tb-staff" x="417" y="505" width="341" height="203" rx="32"></rect>
             <text class="boundary-title" x="505" y="666">Healthcare staff trust boundary</text>
 
             <path class="reminder-flow" d="M 877 117 V 24 H 15 V 237 H 87"></path>
@@ -175,6 +175,16 @@
             {% endfor %}
         </ul>
     </nav>
+    <nav class="game-targets boundary-list" aria-label="Trust boundaries">
+        <h3>Trust boundaries</h3>
+        <ul>
+            <li><a href="#tb-public">External / Public</a></li>
+            <li><a href="#tb-internal">Hospital Internal Network</a></li>
+            <li><a href="#tb-third-party">Third party API</a></li>
+            <li><a href="#tb-chatbot">AI Chatbot</a></li>
+            <li><a href="#tb-staff">Healthcare staff</a></li>
+        </ul>
+    </nav>
     <!-- Component details. Hidden: they are shown one at a time in the pop-up. -->
     <div class="dfd-details" hidden>
         <section class="panel dfd-detail" id="patient" tabindex="-1">
@@ -264,6 +274,33 @@
             <p>Hospital management user accessing authorised operational information through staff services.</p>
             <p><strong>Trust level:</strong> Healthcare staff</p>
         </section>
+
+        <!-- Trust boundaries -->
+        <section class="panel dfd-detail boundary-detail" id="tb-public" tabindex="-1">
+            <h2>External / Public trust boundary</h2>
+            <p><strong>Separates:</strong> the open internet, where patients and anyone else can reach the hospital, from the hospital's own systems.</p>
+            <p><strong>Why it matters:</strong> Everything that comes from outside can be faked or changed by an attacker. Logins and input have to be checked here before they are trusted.</p>
+        </section>
+        <section class="panel dfd-detail boundary-detail" id="tb-internal" tabindex="-1">
+            <h2>Hospital Internal Network trust boundary</h2>
+            <p><strong>Separates:</strong> the hospital's internal services and the bookings database from the public parts and from the outside world.</p>
+            <p><strong>Why it matters:</strong> The patient records are kept here. An attacker who gets past this line can reach the most valuable data, so requests crossing it must be authenticated and limited.</p>
+        </section>
+        <section class="panel dfd-detail boundary-detail" id="tb-third-party" tabindex="-1">
+            <h2>Third party API trust boundary</h2>
+            <p><strong>Separates:</strong> the email and SMS gateway, run by another company, from the hospital.</p>
+            <p><strong>Why it matters:</strong> The hospital does not control this service. Data sent across the line, like reminders with patient details, leaves the hospital's protection.</p>
+        </section>
+        <section class="panel dfd-detail boundary-detail" id="tb-chatbot" tabindex="-1">
+            <h2>AI Chatbot trust boundary</h2>
+            <p><strong>Separates:</strong> the chatbot and the external language model from the rest of the hospital system.</p>
+            <p><strong>Why it matters:</strong> Patients write freely to the chatbot, and its answers come from an outside AI service. Neither can be fully trusted, so what the chatbot sends to the bookings data must be checked.</p>
+        </section>
+        <section class="panel dfd-detail boundary-detail" id="tb-staff" tabindex="-1">
+            <h2>Healthcare staff trust boundary</h2>
+            <p><strong>Separates:</strong> the staff frontend and the people who work at the hospital from the patient-facing parts.</p>
+            <p><strong>Why it matters:</strong> Staff accounts can see and change more data than patients. A stolen staff login is worth a lot to an attacker.</p>
+        </section>
     </div>
 </div>
 
@@ -280,20 +317,30 @@
     const popup = document.querySelector("#component-popup");
     const popupContent = popup.querySelector(".popup-content");
 
+    const openDetails = (id) => {
+        const details = document.getElementById(id);
+
+        if (!details) {
+            return false;
+        }
+
+        popupContent.innerHTML = details.innerHTML;
+        popupContent.querySelector("h2").id = "popup-title";
+        popup.showModal();
+        return true;
+    };
+
     document.querySelectorAll(".node, .game-targets a").forEach((link) => {
         link.addEventListener("click", (event) => {
-            const id = link.getAttribute("href").slice(1);
-            const details = document.getElementById(id);
-
-            if (!details) {
-                return;
+            if (openDetails(link.getAttribute("href").slice(1))) {
+                event.preventDefault();
             }
-
-            event.preventDefault();
-            popupContent.innerHTML = details.innerHTML;
-            popupContent.querySelector("h2").id = "popup-title";
-            popup.showModal();
         });
+    });
+
+    // Clicking inside a dashed trust boundary explains it
+    document.querySelectorAll(".trust-area").forEach((area) => {
+        area.addEventListener("click", () => openDetails(area.dataset.boundary));
     });
 
     // Escape closes the dialog by itself. A click outside it closes it too.

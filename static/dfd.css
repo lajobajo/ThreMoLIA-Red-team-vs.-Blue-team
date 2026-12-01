@@ -657,3 +657,17 @@ body.side-red .component-popup h2 {
 .dfd-details[hidden] {
     display: none;
 }
+
+/* Trust boundaries can be clicked to see what they mean */
+.diagram-lines .trust-area {
+    pointer-events: fill;
+    cursor: help;
+}
+
+.diagram-lines .trust-area:hover {
+    stroke-width: 3;
+}
+
+.boundary-list {
+    border-left-style: dashed;
+}
