@@ -38,8 +38,8 @@
               You don't know who they are yet, but they will look for a way in.
           </p>
           <p>
-              Tick every threat you think could happen to each part of the system.
-              Pick as many as you want &mdash; you don't need to know which
+              You only have time to look into {{ max_threats }} threats.
+              Pick the ones you think are most likely &mdash; you don't need to know which
               STRIDE category they belong to, the game already knows that.
           </p>
       </div>
@@ -163,7 +163,7 @@
           action="{{ url_for('blue_threat_model') }}"
           method="POST"
       >
-          <p>Tick every threat you think applies to each part of the system.</p>
+          <p>Pick up to {{ max_threats }} threats. You can also pick them directly in the DFD.</p>
 
           {% for node, attack_ids in attacks_by_target.items() %}
           <fieldset>

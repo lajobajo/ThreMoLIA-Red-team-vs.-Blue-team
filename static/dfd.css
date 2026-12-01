@@ -671,3 +671,59 @@ body.side-red .component-popup h2 {
 .boundary-list {
     border-left-style: dashed;
 }
+
+/* Picking threats directly in the DFD */
+.threat-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0 0 16px;
+    padding: 10px 16px;
+    background: var(--blue-tint);
+    border: 2px solid var(--blue);
+    border-radius: 6px;
+}
+
+.threat-bar p {
+    margin: 0;
+}
+
+.threat-picker {
+    margin-top: 14px;
+    border: 1.5px dashed var(--blue);
+    border-radius: 6px;
+}
+
+.threat-picker .check {
+    display: block;
+}
+
+.threat-badge {
+    position: absolute;
+    top: -9px;
+    right: -9px;
+    padding: 1px 6px;
+    background: var(--red);
+    color: #fff;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+    z-index: 5;
+}
+
+.game-targets .threat-badge {
+    position: static;
+    margin-left: 6px;
+}
+
+/* Data stores clip their edges, so the badge goes inside */
+.datastore .threat-badge {
+    position: absolute;
+    top: auto;
+    right: auto;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+}

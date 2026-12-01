@@ -71,7 +71,8 @@ def home():
         ),
         attacks=game_data.ATTACKS,
         attacks_by_target=game_data.ATTACKS_BY_TARGET,
-        nodes=game_data.NODES
+        nodes=game_data.NODES,
+        max_threats=game_data.MAX_THREATS
     )
 
 
@@ -105,6 +106,16 @@ def dfd():
         team=session["current_team"],
         round_number=session["round"],
         game_nodes=game_data.NODES,
+        # Blue picks threats in the DFD pop-ups until the threat model is locked
+        picking_threats=(
+            session.get("current_team") == "blue"
+            and session.get("blue_step") == "threat_model"
+            and not session.get("blue_threat_model_locked")
+        ),
+        attacks=game_data.ATTACKS,
+        attacks_by_target=game_data.ATTACKS_BY_TARGET,
+        blue_threats=session.get("blue_threats", []),
+        max_threats=game_data.MAX_THREATS,
     )
 
 @app.route("/blue-threat-model", methods=["POST"])

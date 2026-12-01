@@ -12,6 +12,7 @@ ATTACKER_GROUP = "Placeholder attacker group"
 
 ATTACKS_PER_GAME = 3
 BLUE_WINS_IF_BLOCKED_AT_LEAST = 2
+MAX_THREATS = 5  # Blue can only pick this many threats, so they have to prioritise
 
 NODES = {
     "doctor": "Doctor (external)",
@@ -154,6 +155,9 @@ def validate_blue_threats(picks):
     """Return an error message, or None if Blue's threat picks are valid."""
     if not picks:
         return "Pick at least one threat."
+
+    if len(picks) > MAX_THREATS:
+        return f"You can pick at most {MAX_THREATS} threats."
 
     seen = set()
     for pick in picks:

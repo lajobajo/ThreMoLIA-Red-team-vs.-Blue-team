@@ -7,9 +7,25 @@
     <title>ThreMoLIA - DFD</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=2) }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='dfd.css', v=14) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dfd.css', v=15) }}">
 </head>
 <body class="side-{{ team }}">
+
+{# Threat checkboxes shown inside a component's pop-up while Blue picks threats #}
+{% macro threat_picker(node) %}
+{% if picking_threats and attacks_by_target.get(node) %}
+<fieldset class="threat-picker">
+    <legend>Which threats could happen here?</legend>
+    {% for id in attacks_by_target[node] %}
+    <label class="check">
+        <input type="checkbox" form="threat-form" name="threat" value="{{ id }}|{{ node }}" data-node="{{ node }}">
+        {{ attacks[id].name }}
+        <span class="muted">({{ attacks[id].stride }})</span>
+    </label>
+    {% endfor %}
+</fieldset>
+{% endif %}
+{% endmacro %}
 
 <div class="container dfd-page">
     <div class="round">Round {{ round_number }}</div>
@@ -22,6 +38,17 @@
         <h1>Data Flow Diagram</h1>
         <p>Click a component to read about it. Click inside a dashed area to see what that trust boundary means.</p>
     </div>
+
+    {% if picking_threats %}
+    <!-- Threats ticked in the pop-ups belong to this form -->
+    <form id="threat-form" class="threat-bar" action="{{ url_for('blue_threat_model') }}" method="POST">
+        <p>
+            <strong><span class="threat-count">0</span> / {{ max_threats }}</strong> threats chosen.
+            Click a component to pick the threats you think could happen there.
+        </p>
+        <button type="submit" class="lock-button">Lock threat model</button>
+    </form>
+    {% endif %}
 
     <div class="panel dfd-panel">
     <div class="diagram-toolbar">
@@ -203,6 +230,7 @@
             <h2>Web Frontend</h2>
             <p>Public-facing interface used by patients to view and create bookings over HTTPS.</p>
             <p><strong>Trust level:</strong> External / Public</p>
+            {{ threat_picker('web') }}
         </section>
         <section class="panel dfd-detail" id="auth-service" tabindex="-1">
             <h2>Auth Service (SSO)</h2>
@@ -213,6 +241,7 @@
             <h2>Backend API</h2>
             <p>Handles booking requests, stores application data, sends appointment notices, and records audit events.</p>
             <p><strong>Trust level:</strong> Internal hospital network</p>
+            {{ threat_picker('backend') }}
         </section>
         <section class="panel dfd-detail" id="notification-service" tabindex="-1">
             <h2>Notification Service</h2>
@@ -234,6 +263,7 @@
             </ul>
             <p><strong>Why it matters:</strong> Unauthorised access or changes could expose booking information or disrupt appointments.</p>
             <p><strong>Trust level:</strong> Internal hospital network</p>
+            {{ threat_picker('bookings') }}
         </section>
         <section class="panel dfd-detail" id="email-gateway" tabindex="-1">
             <h2>Email / SMS Gateway</h2>
@@ -244,12 +274,14 @@
             <h2>AI Chatbot</h2>
             <p>Patient-facing AI agent that exchanges prompts and responses with the LLM service.</p>
             <p><strong>Trust level:</strong> External-facing service</p>
+            {{ threat_picker('chatbot') }}
         </section>
         <section class="panel dfd-detail" id="analysis" tabindex="-1">
             <h2>AI Analysis</h2>
             <p>Analyses input and relevant data to produce AI-assisted results for hospital workflows.</p>
             <p><strong>Why it matters:</strong> Manipulated inputs or outputs could undermine the accuracy of AI-assisted decisions.</p>
             <p><strong>Trust level:</strong> Internal hospital network</p>
+            {{ threat_picker('analysis') }}
         </section>
         <section class="panel dfd-detail" id="llm-service" tabindex="-1">
             <h2>LLM Service (API)</h2>
@@ -265,11 +297,13 @@
             <h2>Doctor (staff)</h2>
             <p>Hospital doctor using internal services to access authorised patient and clinical information.</p>
             <p><strong>Trust level:</strong> Healthcare staff</p>
+            {{ threat_picker('staff-doctor') }}
         </section>
         <section class="panel dfd-detail" id="management" tabindex="-1">
             <h2>Management Staff</h2>
             <p>Hospital management user accessing authorised operational information through staff services.</p>
             <p><strong>Trust level:</strong> Healthcare staff</p>
+            {{ threat_picker('management') }}
         </section>
 
         <!-- Trust boundaries -->
@@ -313,6 +347,19 @@
     // Open a component's details in the pop-up instead of jumping down the page.
     const popup = document.querySelector("#component-popup");
     const popupContent = popup.querySelector(".popup-content");
+    const detailsList = document.querySelector(".dfd-details");
+    let openSection = null;
+
+    // The section itself is moved into the pop-up (not copied),
+    // so the threat checkboxes in it keep their ticks.
+    // Put the open section back in the hidden list
+    const putBack = () => {
+        if (openSection) {
+            openSection.querySelector("h2").removeAttribute("id");
+            detailsList.append(openSection);
+            openSection = null;
+        }
+    };
 
     const openDetails = (id) => {
         const details = document.getElementById(id);
@@ -321,11 +368,15 @@
             return false;
         }
 
-        popupContent.innerHTML = details.innerHTML;
-        popupContent.querySelector("h2").id = "popup-title";
+        putBack();
+        popupContent.append(details);
+        details.querySelector("h2").id = "popup-title";
+        openSection = details;
         popup.showModal();
         return true;
     };
+
+    popup.addEventListener("close", putBack);
 
     document.querySelectorAll(".node, .game-targets a").forEach((link) => {
         link.addEventListener("click", (event) => {
@@ -346,6 +397,68 @@
             popup.close();
         }
     });
+
+    // Show how many threats are chosen on each component, like "⚠ 2"
+    const showBadges = (counts) => {
+        document.querySelectorAll(".threat-badge").forEach((badge) => badge.remove());
+
+        for (const [node, count] of Object.entries(counts)) {
+            document.querySelectorAll(`.node[href="#${node}"], .game-targets a[href="#${node}"]`).forEach((link) => {
+                const badge = document.createElement("span");
+                badge.className = "threat-badge";
+                badge.textContent = `⚠ ${count}`;
+                link.append(badge);
+            });
+        }
+    };
+
+    const threatForm = document.querySelector("#threat-form");
+
+    if (threatForm) {
+        // Blue is picking threats
+        const maxThreats = {{ max_threats }};
+        const boxes = document.querySelectorAll('input[name="threat"]');
+        const saved = JSON.parse(sessionStorage.getItem("dfd-threats") || "[]");
+
+        const update = () => {
+            const counts = {};
+            let chosen = 0;
+
+            boxes.forEach((box) => {
+                if (box.checked) {
+                    counts[box.dataset.node] = (counts[box.dataset.node] || 0) + 1;
+                    chosen++;
+                }
+            });
+
+            // At the limit, the rest can't be ticked
+            boxes.forEach((box) => {
+                box.disabled = !box.checked && chosen >= maxThreats;
+            });
+
+            threatForm.querySelector(".threat-count").textContent = chosen;
+            showBadges(counts);
+
+            // Keep the ticks if the player goes back to the game and returns
+            const picked = [...boxes].filter((box) => box.checked).map((box) => box.value);
+            sessionStorage.setItem("dfd-threats", JSON.stringify(picked));
+        };
+
+        boxes.forEach((box) => {
+            box.checked = saved.includes(box.value);
+            box.addEventListener("change", update);
+        });
+
+        threatForm.addEventListener("submit", () => sessionStorage.removeItem("dfd-threats"));
+        update();
+    } else {
+        // Threat model is locked: show what Blue picked
+        const counts = {};
+        for (const threat of {{ blue_threats|tojson }}) {
+            counts[threat.target] = (counts[threat.target] || 0) + 1;
+        }
+        showBadges(counts);
+    }
 </script>
 
 </body>
