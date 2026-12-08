@@ -33,6 +33,7 @@
 
       <!-- Story for this step -->
       <div class="story">
+          <p class="story-when">Monday, 08:15</p>
           <p>
               Somewhere out there, someone wants the patient records.
               You don't know who they are yet, but they will look for a way in.
@@ -237,6 +238,9 @@
     {% endif %}
 </div>
 
+{% if not blue_threat_model_locked %}
+{% include "_intercept.html" %}
+{% endif %}
 
 </body>
 </html>

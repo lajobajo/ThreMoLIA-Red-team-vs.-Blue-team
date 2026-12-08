@@ -192,22 +192,207 @@ p {
     color: var(--ink);
 }
 
-/* START PAGE */
+/* START PAGE: night over the hospital */
 
 .start {
-    max-width: 560px;
-    padding-top: 18vh;
+    max-width: 960px;
 }
 
-.start h1 {
-    font-size: 56px;
-    letter-spacing: -0.5px;
+.hero {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: end;
+    gap: 24px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    background: #14222e;
+    color: #eef4f6;
+    border-radius: 10px;
 }
 
-.start p {
+.hero-text {
+    align-self: center;
+    padding: 40px 0 40px 40px;
+}
+
+.hero-name {
+    font-family: "IBM Plex Mono", "Courier New", monospace;
+    color: var(--sign);
+    margin-bottom: 12px;
+}
+
+.hero h1 {
+    font-size: 38px;
+    margin-bottom: 18px;
+}
+
+.hero-lead {
+    font-size: 19px;
+    color: #c3d3dc;
+    margin-bottom: 26px;
+}
+
+.hero .lock-button {
     font-size: 20px;
+    padding: 14px 34px;
+}
+
+.hero button:focus-visible {
+    outline-color: var(--sign);
+}
+
+.hero-note {
+    margin: 12px 0 0;
+    font-size: 15px;
+    color: #9fb4c0;
+}
+
+.hero-art {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* The one window the attackers are working on */
+.hero-art .breach {
+    animation: breach 2.4s ease-in-out infinite;
+}
+
+@keyframes breach {
+    50% {
+        opacity: 0.25;
+    }
+}
+
+/* The attackers' chat */
+.intercept {
+    margin-bottom: 34px;
+    padding: 20px 26px;
+    background: #251d20;
+    color: #f0e6e3;
+    border-left: 14px solid #e5574b;
+    border-radius: 6px;
+    font-family: "IBM Plex Mono", "Courier New", monospace;
+    font-size: 15px;
+}
+
+.intercept h2 {
+    font-family: inherit;
+    font-size: 15px;
+    color: #e5574b;
+}
+
+.intercept p {
+    margin: 0 0 6px;
+}
+
+.intercept p:last-child {
+    margin: 0;
+}
+
+.intercept b {
+    color: #b3a2a0;
+}
+
+/* The same chat as a popup during threat modelling */
+.intercept-popup {
+    width: min(440px, 85vw);
+    border-width: 0 0 0 14px;
+}
+
+.intercept-popup::backdrop {
+    background: rgba(10, 16, 22, 0.6);
+}
+
+.intercept-popup button {
+    margin-top: 14px;
+    font-size: 15px;
+    padding: 8px 18px;
+    background: transparent;
+    border-color: #f0e6e3;
+    color: #f0e6e3;
+}
+
+.intercept-popup button:hover {
+    background: #3a2226;
+}
+
+/* Corner button that opens the message again */
+.intercept-reopen {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 10;
+    font-family: "IBM Plex Mono", "Courier New", monospace;
+    font-size: 14px;
+    padding: 10px 16px;
+    background: #251d20;
+    border-color: #e5574b;
+    color: #f0e6e3;
+}
+
+.intercept-reopen:hover {
+    background: #3a2226;
+}
+
+.intercept-reopen[hidden] {
+    display: none;
+}
+
+.how {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+}
+
+.how li {
+    padding: 18px 20px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-top: 6px solid var(--blue);
+    border-radius: 6px;
+}
+
+.how p {
+    margin: 0;
     color: var(--muted);
-    margin-bottom: 28px;
+}
+
+/* STORY DETAILS: timestamps, messages from the director */
+
+.story-when,
+.attack-intro p.story-when {
+    font-family: "IBM Plex Mono", "Courier New", monospace;
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.memo {
+    margin-bottom: 26px;
+    padding: 18px 24px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-top: 6px solid var(--sign);
+    border-radius: 6px;
+}
+
+.memo p:last-child {
+    margin: 0;
+}
+
+.memo-from {
+    font-size: 15px;
+    font-weight: bold;
+    color: var(--muted);
+}
+
+.attack-story {
+    display: block;
+    margin-bottom: 8px;
 }
 
 /* INTRO PAGE */
@@ -792,7 +977,8 @@ body.revealed .final {
         transition: none;
     }
 
-    body.revealed .final {
+    body.revealed .final,
+    .hero-art .breach {
         animation: none;
     }
 }
@@ -806,8 +992,20 @@ body.revealed .final {
         font-size: 28px;
     }
 
-    .start h1 {
-        font-size: 42px;
+    .hero {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-text {
+        padding: 28px 24px 0;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .how {
+        grid-template-columns: 1fr;
     }
 
     .intro-story h1 {

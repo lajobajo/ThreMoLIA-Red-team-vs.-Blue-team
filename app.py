@@ -16,6 +16,7 @@ def story_names():
         "hospital": game_data.HOSPITAL,
         "city": game_data.CITY,
         "attacker_group": game_data.ATTACKER_GROUP,
+        "director": game_data.DIRECTOR,
     }
 
 @app.route("/")
@@ -72,7 +73,8 @@ def home():
         attacks=game_data.ATTACKS,
         attacks_by_target=game_data.ATTACKS_BY_TARGET,
         nodes=game_data.NODES,
-        max_threats=game_data.MAX_THREATS
+        max_threats=game_data.MAX_THREATS,
+        intercept=game_data.intercepted_clue(session["red_attacks"])
     )
 
 
@@ -90,8 +92,8 @@ def start():
     session["blue_threat_model_locked"] = False
     session["blue_mitigations"] = []
     session["blue_mitigations_locked"] = False
-# Red Team state (the computer picks the attacks after Blue's threat model)
-    session["red_attacks"] = []
+# Red Team state (the computer picks now, so a clue can leak during Blue's turn)
+    session["red_attacks"] = game_data.random_red_attacks()
 
 
     return redirect(url_for("home"))
@@ -116,6 +118,7 @@ def dfd():
         attacks_by_target=game_data.ATTACKS_BY_TARGET,
         blue_threats=session.get("blue_threats", []),
         max_threats=game_data.MAX_THREATS,
+        intercept=game_data.intercepted_clue(session["red_attacks"]),
     )
 
 @app.route("/blue-threat-model", methods=["POST"])
@@ -193,9 +196,6 @@ def end_turn():
         if not session.get("blue_threat_model_locked"):
             return redirect(url_for("home"))
 
-        # The computer plays Red and picks its attacks now.
-        # Blue does not see them until the result.
-        session["red_attacks"] = game_data.random_red_attacks()
         session["blue_step"] = "mitigation"
 
     return redirect(url_for("home"))

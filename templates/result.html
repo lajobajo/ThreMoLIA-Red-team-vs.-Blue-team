@@ -30,6 +30,7 @@
     <!-- The attack, told one step at a time -->
     <div class="attack-intro">
         <h1>The attack</h1>
+        <p class="story-when">Friday, 02:13</p>
         <p>
             {{ attacker_group }} launches {{ result.attacks|length }} attacks
             against {{ hospital }}. Did the IT team protect the right places?
@@ -48,6 +49,7 @@
             </p>
             <p class="attack-pending">Checking the defences&hellip;</p>
             <p class="attack-outcome">
+                <span class="attack-story">{{ attack.story }}</span>
                 {% if attack.blocked %}
                 <span class="ok">Blocked</span> by {{ attack.blocked_by|join(", ") }}.
                 {% else %}
@@ -68,9 +70,7 @@
         {% if result.winner == "blue" %}
         <div class="winner blue">
             <h1>Blue team wins</h1>
-            <p class="story-line">
-                The attacks were stopped. The patient records at {{ hospital }} are safe.
-            </p>
+            <p class="story-line">{{ result.ending.story }}</p>
             <p>
                 {{ result.blocked }} of {{ result.attacks|length }}
                 attacks were blocked.
@@ -79,15 +79,18 @@
         {% else %}
         <div class="winner red">
             <h1>Red team wins</h1>
-            <p class="story-line">
-                {{ attacker_group }} got in. The patient records from {{ hospital }} are now for sale on the dark web.
-            </p>
+            <p class="story-line">{{ result.ending.story }}</p>
             <p>
                 {{ result.succeeded }} of {{ result.attacks|length }}
                 attacks succeeded.
             </p>
         </div>
         {% endif %}
+
+        <div class="memo">
+            <p class="memo-from">Message from {{ director }}, hospital director</p>
+            <p>&ldquo;{{ result.ending.message }}&rdquo;</p>
+        </div>
 
         <div class="panel">
             <h2>Blue team's threat model</h2>

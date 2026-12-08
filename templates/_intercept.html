@@ -1,0 +1,35 @@
+{# Popup with a leaked hint about each of Red's attacks, shown once per game #}
+{% if intercept %}
+<dialog class="intercept intercept-popup" id="intercept-popup" aria-labelledby="intercept-popup-title">
+    <h2 id="intercept-popup-title">Intercepted message, dark web</h2>
+    {% for message in intercept %}
+    <p><b>{{ attacker_group }}:</b> {{ message }}</p>
+    {% endfor %}
+    <form method="dialog">
+        <button type="submit">Close</button>
+    </form>
+</dialog>
+<button type="button" class="intercept-reopen" id="intercept-reopen" hidden>
+    Read intercepted message
+</button>
+<script>
+    // Wait 10 seconds, then show the message. The start page resets the flag.
+    // After that, the corner button opens it again.
+    {
+        const popup = document.querySelector("#intercept-popup");
+        const reopen = document.querySelector("#intercept-reopen");
+
+        reopen.addEventListener("click", () => popup.showModal());
+
+        if (sessionStorage.getItem("intercept-seen")) {
+            reopen.hidden = false;
+        } else {
+            setTimeout(() => {
+                popup.showModal();
+                reopen.hidden = false;
+                sessionStorage.setItem("intercept-seen", "yes");
+            }, 10000);
+        }
+    }
+</script>
+{% endif %}
