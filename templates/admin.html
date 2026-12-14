@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+    <title>ThreMoLIA - Admin</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="side-neutral">
+    <main class="container">
+        <h1>Game logs</h1>
+        <p>
+            {{ game_count }} game{{ "" if game_count == 1 else "s" }} logged,
+            {{ event_count }} action{{ "" if event_count == 1 else "s" }} in total.
+        </p>
+
+        <p>
+            <a class="dfd-button" href="{{ url_for('admin_export_json') }}">
+                Download JSON
+            </a>
+            <a class="dfd-button" href="{{ url_for('admin_export_csv') }}">
+                Download CSV
+            </a>
+        </p>
+
+        {% if events %}
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Session</th>
+                    <th>Time</th>
+                    <th>Step</th>
+                    <th>Choice</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in events %}
+                <tr>
+                    <td class="mono">{{ e.session_id[:8] }}</td>
+                    <td class="mono">{{ e.timestamp }}</td>
+                    <td>{{ e.step }}</td>
+                    <td class="mono choice">{{ e.choice }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No games have been played yet.</p>
+        {% endif %}
+    </main>
+</body>
+
+</html>

@@ -1,8 +1,22 @@
+import csv
+import functools
+import io
+import json
+import os
+import secrets
+import uuid
+
 from flask import (
-    Flask, render_template, redirect, url_for, session, request, flash
+    Flask, render_template, redirect, url_for, session, request, flash,
+    Response
 )
 
 import game_data
+import log
+
+# Admin login for the log panel, set these in the environment for production
+ADMIN_USER = os.environ.get("ADMIN_USER", "admin")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin")
 
 app = Flask(__name__)
 
@@ -85,6 +99,8 @@ def start():
     session["round"] = 1
     session["phase"] = "intro"
     session["blue_step"] = "threat_model"
+    # Anonymous id so this game's actions can be told apart from other games
+    session["log_id"] = uuid.uuid4().hex
 
 # Blue Team state
     session["blue_budget"] = 10
@@ -146,6 +162,8 @@ def blue_threat_model():
     session["blue_threats"] = threats
     session["blue_threat_model_locked"] = True
 
+    log.log_event(session.get("log_id"), "threats", threats)
+
     return redirect(url_for("home"))
 
 @app.route("/blue-mitigations", methods=["POST"])
@@ -177,6 +195,8 @@ def blue_mitigations():
     session["blue_mitigations"] = picks
     session["blue_mitigations_locked"] = True
 
+    log.log_event(session.get("log_id"), "mitigations", picks)
+
     return redirect(url_for("home"))
 
 @app.route("/end-turn", methods=["POST"])
@@ -190,6 +210,35 @@ def end_turn():
             return redirect(url_for("home"))
 
         session["phase"] = "result"
+
+        # Log the computer's attacks (with success/failure) and the outcome
+        result = game_data.resolve(
+            session["red_attacks"],
+            session["blue_mitigations"],
+            session.get("blue_threats", []),
+        )
+        log.log_event(
+            session.get("log_id"),
+            "attacks",
+            [
+                {
+                    "attack": a["name"],
+                    "target": a["target"],
+                    "blocked": a["blocked"],
+                }
+                for a in result["attacks"]
+            ],
+        )
+        log.log_event(
+            session.get("log_id"),
+            "result",
+            {
+                "winner": result["winner"],
+                "blocked": result["blocked"],
+                "succeeded": result["succeeded"],
+                "identified": result["identified"],
+            },
+        )
 
     else:
         # Blue must lock the threat model before ending the turn
@@ -217,6 +266,71 @@ def reset():
     session.clear()
 
     return redirect(url_for("home"))
+
+
+def require_admin(view):
+    @functools.wraps(view)
+    def wrapped(*args, **kwargs):
+        auth = request.authorization
+        ok = (
+            auth is not None
+            and secrets.compare_digest(auth.username or "", ADMIN_USER)
+            and secrets.compare_digest(auth.password or "", ADMIN_PASSWORD)
+        )
+        if not ok:
+            return Response(
+                "Admin login required.",
+                401,
+                {"WWW-Authenticate": 'Basic realm="ThreMoLIA admin"'}
+            )
+        return view(*args, **kwargs)
+
+    return wrapped
+
+
+@app.route("/admin")
+@require_admin
+def admin():
+    events = log.all_events()
+    sessions = {e["session_id"] for e in events}
+
+    return render_template(
+        "admin.html",
+        events=events,
+        game_count=len(sessions),
+        event_count=len(events)
+    )
+
+
+@app.route("/admin/export.json")
+@require_admin
+def admin_export_json():
+    body = json.dumps(log.all_events(), indent=2, ensure_ascii=False)
+    return Response(
+        body,
+        mimetype="application/json",
+        headers={
+            "Content-Disposition": "attachment; filename=thremolia-logs.json"
+        }
+    )
+
+
+@app.route("/admin/export.csv")
+@require_admin
+def admin_export_csv():
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["session_id", "timestamp", "step", "choice"])
+    for e in log.all_events():
+        writer.writerow([e["session_id"], e["timestamp"], e["step"], e["choice"]])
+
+    return Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={
+            "Content-Disposition": "attachment; filename=thremolia-logs.csv"
+        }
+    )
 
 
 if __name__ == "__main__":

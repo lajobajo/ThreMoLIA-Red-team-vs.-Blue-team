@@ -1069,3 +1069,33 @@ body.revealed .final {
         border-bottom: 1px solid var(--rule);
     }
 }
+
+/* ADMIN LOG PANEL */
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 15px;
+}
+
+.admin-table th,
+.admin-table td {
+    border: 1px solid var(--rule);
+    padding: 6px 10px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.admin-table th {
+    background: var(--tint);
+}
+
+.admin-table .mono {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+}
+
+.admin-table .choice {
+    max-width: 520px;
+    word-break: break-word;
+}

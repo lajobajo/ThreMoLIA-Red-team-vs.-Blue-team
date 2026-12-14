@@ -2,3 +2,6 @@
 __pycache__/
 *.py[cod]
 *$py.class
+# Game log database (created at runtime, keep out of git)
+games.db
+*.db
