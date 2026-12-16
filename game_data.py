@@ -213,10 +213,11 @@ def random_red_attacks():
     return random.sample(options, ATTACKS_PER_GAME)
 
 
-# What Group 404 lets slip, without naming the attack. Each attack has two
-# clues on each level: obvious, medium and vague. The difficulty picked on
+# What Group 404 lets slip, without naming the attack. Each attack has clues
+# on three levels: 2 obvious, 3 medium and 5 vague. The difficulty picked on
 # the start page decides which levels the popup uses (see DIFFICULTIES), and
-# each game picks one of the two clues at random (see intercepted_clue).
+# each game picks one clue of that level at random (see intercepted_clue).
+# Add or remove clues freely: the game uses however many each list has.
 OBVIOUS_CLUES = {
     "sql_injection": [
         "Their input fields trust whatever we type. Even database commands.",
@@ -260,38 +261,47 @@ MEDIUM_CLUES = {
     "sql_injection": [
         "What we type in a search box can travel further in than they think.",
         "A quote mark in the right place, and their records start talking.",
+        "Their database answers anyone who knows how to ask through a form.",
     ],
     "xss": [
         "Leave something on a page, and the next visitor carries it home.",
         "Their own website will run our code, in other people's browsers.",
+        "Their comment fields keep whatever we write, and show it to everyone.",
     ],
     "prompt_injection": [
         "No code needed. A persuasive sentence will do.",
         "Their assistant is polite. It will even follow our orders.",
+        "Their helper listens to patients. It will listen to us too.",
     ],
     "credential_stuffing": [
         "Why pick a lock when people use the same key everywhere?",
         "Someone's old password from another site is the new one here too.",
+        "Thousands of logins, one at a time, until a door opens.",
     ],
     "dos": [
         "We don't need to get in. We just need everyone else to stay out.",
         "A thousand knocks at once, and nobody can open the door.",
+        "Keep them so busy answering us that they can't answer anyone else.",
     ],
     "data_exfiltration": [
         "Carry it out a little at a time, and nobody counts what left.",
         "Everything they store has a buyer. We just need to get it out.",
+        "Their files are worth more outside the building than inside.",
     ],
     "privilege_escalation": [
         "Walk in as a visitor, walk out with the master key.",
         "The lowest account has a path to the top. We found it.",
+        "Any account will do. We'll make it bigger once we're in.",
     ],
     "model_poisoning": [
         "Change what it learns, and you change what it says.",
         "Its lessons come from data. We can write some of the lessons.",
+        "Their AI trusts the data it is fed. We'll do some of the feeding.",
     ],
     "log_tampering": [
         "If nobody can read that it happened, did it happen?",
         "Their records of who did what can be rewritten.",
+        "Delete the right lines, and the night never happened.",
     ],
 }
 
@@ -299,38 +309,65 @@ VAGUE_CLUES = {
     "sql_injection": [
         "Ask the right question the wrong way.",
         "Their questions have answers they never meant to give.",
+        "The right words open the wrong doors.",
+        "Every box we fill in leads somewhere deeper.",
+        "They read our words. Their system obeys them.",
     ],
     "xss": [
         "Their own house will hand out our gifts.",
         "We leave a note. Their guests read it for us.",
+        "Their visitors will carry our message home.",
+        "Something small, left where everyone looks.",
+        "Trust travels. So will we.",
     ],
     "prompt_injection": [
         "Words can be sharper than tools.",
         "A friendly chat can go anywhere.",
+        "Ask nicely, and rules bend.",
+        "It listens to everyone. Even us.",
+        "Not a key. Just the right request.",
     ],
     "credential_stuffing": [
         "People are creatures of habit.",
         "Old keys still open new doors.",
+        "Yesterday's secrets still work today.",
+        "Nobody likes to remember new things.",
+        "The same secret, kept in many places.",
     ],
     "dos": [
         "Someone's patience is about to run out.",
         "Too many guests, and nobody gets served.",
+        "Quiet is about to become impossible.",
+        "Busy lines, empty waiting rooms.",
+        "When everyone shouts, no one is heard.",
     ],
     "data_exfiltration": [
         "Something of theirs is going on a trip.",
         "What leaves quietly is never missed.",
+        "Some things are worth more elsewhere.",
+        "A little at a time adds up.",
+        "Their secrets are about to change owners.",
     ],
     "privilege_escalation": [
         "Start small. Climb.",
         "Every ladder starts at the bottom rung.",
+        "Every building has stairs.",
+        "Today a guest, tomorrow the owner.",
+        "Small doors lead to big rooms.",
     ],
     "model_poisoning": [
         "You are what you eat.",
         "Teach it wrong, and it will never know.",
+        "A student only knows what it is taught.",
+        "A bad lesson, learned well.",
+        "Change the book, change the reader.",
     ],
     "log_tampering": [
         "We were never there.",
         "No footprints, no story.",
+        "Memory is easy to edit.",
+        "Some pages are about to go missing.",
+        "History is written by whoever holds the pen.",
     ],
 }
 
