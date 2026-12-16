@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ThreMoLIA - Start</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=4) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=5) }}">
 </head>
 
 <body class="side-neutral">
@@ -104,7 +104,10 @@
     </div>
 
     <section class="intercept" aria-labelledby="intercept-title">
-        <h2 id="intercept-title">Intercepted chat, dark web</h2>
+        <h2 id="intercept-title">From {{ friend }}: a chat found on the dark web</h2>
+        <p class="intercept-note">
+            &ldquo;Isn't this your new job? Saw it on a forum last night.&rdquo;
+        </p>
         <p><b>buyer:</b> New hospital in {{ city }}. I want the patient records.</p>
         <p><b>{{ attacker_group }}:</b> Their security isn't finished. Give us a few days.</p>
         <p><b>buyer:</b> Move before they fix it.</p>

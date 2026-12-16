@@ -31,6 +31,7 @@ def story_names():
         "city": game_data.CITY,
         "attacker_group": game_data.ATTACKER_GROUP,
         "director": game_data.DIRECTOR,
+        "friend": game_data.FRIEND,
     }
 
 @app.route("/")

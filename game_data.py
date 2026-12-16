@@ -10,6 +10,7 @@ HOSPITAL = "Blekinge Hospital"
 CITY = "Karlskrona"
 ATTACKER_GROUP = "Group 404"
 DIRECTOR = "Eva Lindqvist"  # fictional hospital director, your boss
+FRIEND = "Sam"  # fictional friend who is often on the dark web and passes on what turns up
 
 ATTACKS_PER_GAME = 3
 BLUE_WINS_IF_BLOCKED_AT_LEAST = 2

@@ -355,6 +355,16 @@ p {
     color: #b3a2a0;
 }
 
+/* What the friend writes before passing the chat on */
+.intercept .intercept-note {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #45373b;
+    font-family: "Atkinson Hyperlegible", Verdana, sans-serif;
+    font-style: italic;
+    color: #d8c9c6;
+}
+
 /* The same chat as a popup during threat modelling */
 .intercept-popup {
     width: min(440px, 85vw);
