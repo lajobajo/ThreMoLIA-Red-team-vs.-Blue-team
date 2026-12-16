@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ThreMoLIA - Start</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=3) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=4) }}">
 </head>
 
 <body class="side-neutral">
@@ -21,6 +21,24 @@
                 and protect what matters before they try.
             </p>
             <form action="{{ url_for('start') }}" method="POST">
+                <fieldset class="difficulty">
+                    <legend>Difficulty</legend>
+                    <div class="difficulty-options">
+                        {% for id, level in difficulties.items() %}
+                        <label>
+                            <input type="radio" name="difficulty" value="{{ id }}"
+                                   {% if id == default_difficulty %}checked{% endif %}>
+                            <span>{{ level.name }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    {% for id, level in difficulties.items() %}
+                    <p class="difficulty-note" data-difficulty="{{ id }}"
+                       {% if id != default_difficulty %}hidden{% endif %}>
+                        Intercepted hints: {{ level.description|lower }}
+                    </p>
+                    {% endfor %}
+                </fieldset>
                 <button type="submit" class="lock-button">Start game</button>
             </form>
             <p class="hero-note">No security background needed. The game explains as you go.</p>
@@ -112,6 +130,15 @@
 <script>
     // A new game gets a new intercepted message
     sessionStorage.removeItem("intercept-seen");
+
+    // Show the hint mix for the chosen difficulty
+    document.querySelectorAll('input[name="difficulty"]').forEach((radio) => {
+        radio.addEventListener("change", () => {
+            document.querySelectorAll(".difficulty-note").forEach((note) => {
+                note.hidden = note.dataset.difficulty !== radio.value;
+            });
+        });
+    });
 </script>
 </body>
 </html>

@@ -36,12 +36,20 @@ def story_names():
 @app.route("/")
 def home():
     if not session.get("game_started"):
-        return render_template("start.html")
+        return render_template(
+            "start.html",
+            difficulties=game_data.DIFFICULTIES,
+            default_difficulty=game_data.DEFAULT_DIFFICULTY
+        )
 
     # Session from an older version of the game: start over
     if "blue_mitigations" not in session or "red_attacks" not in session:
         session.clear()
-        return render_template("start.html")
+        return render_template(
+            "start.html",
+            difficulties=game_data.DIFFICULTIES,
+            default_difficulty=game_data.DEFAULT_DIFFICULTY
+        )
 
     # Story intro shown once, before Blue's first turn
     if session.get("phase") == "intro":
@@ -88,7 +96,11 @@ def home():
         attacks_by_target=game_data.ATTACKS_BY_TARGET,
         nodes=game_data.NODES,
         max_threats=game_data.MAX_THREATS,
-        intercept=game_data.intercepted_clue(session["red_attacks"])
+        intercept=game_data.intercepted_clue(
+            session["red_attacks"],
+            session.get("difficulty", game_data.DEFAULT_DIFFICULTY),
+            session.get("log_id", "")
+        )
     )
 
 
@@ -101,6 +113,13 @@ def start():
     session["blue_step"] = "threat_model"
     # Anonymous id so this game's actions can be told apart from other games
     session["log_id"] = uuid.uuid4().hex
+
+    # Difficulty picked on the start page decides the hint mix
+    difficulty = request.form.get("difficulty")
+    if difficulty not in game_data.DIFFICULTIES:
+        difficulty = game_data.DEFAULT_DIFFICULTY
+    session["difficulty"] = difficulty
+    log.log_event(session["log_id"], "difficulty", difficulty)
 
 # Blue Team state
     session["blue_budget"] = 10
@@ -134,7 +153,11 @@ def dfd():
         attacks_by_target=game_data.ATTACKS_BY_TARGET,
         blue_threats=session.get("blue_threats", []),
         max_threats=game_data.MAX_THREATS,
-        intercept=game_data.intercepted_clue(session["red_attacks"]),
+        intercept=game_data.intercepted_clue(
+            session["red_attacks"],
+            session.get("difficulty", game_data.DEFAULT_DIFFICULTY),
+            session.get("log_id", "")
+        ),
     )
 
 @app.route("/blue-threat-model", methods=["POST"])
