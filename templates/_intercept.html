@@ -23,17 +23,27 @@
     {
         const popup = document.querySelector("#intercept-popup");
         const reopen = document.querySelector("#intercept-reopen");
+        const quiz = document.querySelector("#dfd-quiz");
 
         reopen.addEventListener("click", () => popup.showModal());
 
-        if (sessionStorage.getItem("intercept-seen")) {
-            reopen.hidden = false;
-        } else {
+        const schedule = () => {
+            if (sessionStorage.getItem("intercept-seen")) {
+                reopen.hidden = false;
+                return;
+            }
             setTimeout(() => {
                 popup.showModal();
                 reopen.hidden = false;
                 sessionStorage.setItem("intercept-seen", "yes");
             }, 10000);
+        };
+
+        // Don't interrupt the intro quiz: wait until it is closed first
+        if (quiz && quiz.open) {
+            quiz.addEventListener("close", schedule, { once: true });
+        } else {
+            schedule();
         }
     }
 </script>
