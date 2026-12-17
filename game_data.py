@@ -17,14 +17,12 @@ BLUE_WINS_IF_BLOCKED_AT_LEAST = 2
 MAX_THREATS = 5  # Blue can only pick this many threats, so they have to prioritise
 
 NODES = {
-    "doctor": "Doctor (external)",
     "patient": "Patient",
     "web": "Web Frontend",
     "chatbot": "AI Chatbot",
     "backend": "Backend API",
     "bookings": "Bookings Database",
     "analysis": "AI Analysis",
-    "staff-doctor": "Doctor (staff)",
     "management": "Management Staff",
 }
 
@@ -379,7 +377,6 @@ TARGET_HINTS = {
     "backend": "the engine room behind the website",
     "bookings": "the place where every appointment is written down",
     "analysis": "the machine that studies their data",
-    "staff-doctor": "the people in white coats on the inside",
     "management": "the people who run the place from their offices",
 }
 
