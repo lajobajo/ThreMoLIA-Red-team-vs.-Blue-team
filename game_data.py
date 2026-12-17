@@ -48,7 +48,7 @@ ATTACKS = {
     "credential_stuffing": {
         "name": "Credential Stuffing",
         "stride": "Spoofing",
-        "targets": ["web", "staff-doctor", "management"],
+        "targets": ["web", "management"],
     },
     "dos": {
         "name": "Denial of Service",
@@ -172,7 +172,7 @@ MITIGATIONS = {
         "name": "Multi-Factor Authentication",
         "cost": 2,
         "blocks": ["credential_stuffing"],
-        "targets": ["web", "staff-doctor", "management"],
+        "targets": ["web", "management"],
     },
     "encryption_at_rest": {
         "name": "Encryption at Rest",
