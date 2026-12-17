@@ -1,7 +1,12 @@
-{# Popup with a leaked hint about each of Red's attacks, shown once per game #}
+{# Popup with a leaked hint about each of Red's attacks, shown once per game.
+   In the story, your friend found the chat on the dark web and sends it on. #}
 {% if intercept %}
 <dialog class="intercept intercept-popup" id="intercept-popup" aria-labelledby="intercept-popup-title">
-    <h2 id="intercept-popup-title">Intercepted message, dark web</h2>
+    <h2 id="intercept-popup-title">New message from {{ friend }}</h2>
+    <p class="intercept-note">
+        &ldquo;{{ attacker_group }} are talking about your hospital again.
+        I copied what they wrote. Be careful.&rdquo;
+    </p>
     {% for message in intercept %}
     <p><b>{{ attacker_group }}:</b> {{ message }}</p>
     {% endfor %}
@@ -10,7 +15,7 @@
     </form>
 </dialog>
 <button type="button" class="intercept-reopen" id="intercept-reopen" hidden>
-    Read intercepted message
+    Read {{ friend }}'s message
 </button>
 <script>
     // Wait 10 seconds, then show the message. The start page resets the flag.

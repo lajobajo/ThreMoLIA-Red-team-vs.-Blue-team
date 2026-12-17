@@ -10,6 +10,7 @@ HOSPITAL = "Blekinge Hospital"
 CITY = "Karlskrona"
 ATTACKER_GROUP = "Group 404"
 DIRECTOR = "Eva Lindqvist"  # fictional hospital director, your boss
+FRIEND = "Sam"  # fictional friend who is often on the dark web and passes on what turns up
 
 ATTACKS_PER_GAME = 3
 BLUE_WINS_IF_BLOCKED_AT_LEAST = 2
@@ -213,42 +214,162 @@ def random_red_attacks():
     return random.sample(options, ATTACKS_PER_GAME)
 
 
-# What Group 404 lets slip, without naming the attack. The popup shows one
-# obvious, one medium and one vague hint: one for each of Red's attacks.
+# What Group 404 lets slip, without naming the attack. Each attack has clues
+# on three levels: 2 obvious, 3 medium and 5 vague. The difficulty picked on
+# the start page decides which levels the popup uses (see DIFFICULTIES), and
+# each game picks one clue of that level at random (see intercepted_clue).
+# Add or remove clues freely: the game uses however many each list has.
 OBVIOUS_CLUES = {
-    "sql_injection": "Their input fields trust whatever we type. Even database commands.",
-    "xss": "If we can plant a script, their visitors' browsers will run it for us.",
-    "prompt_injection": "The AI does what it is told. We just have to word it right.",
-    "credential_stuffing": "I have a long list of leaked passwords. People reuse them.",
-    "dos": "Send enough traffic and the whole thing stops answering.",
-    "data_exfiltration": "The goal is to copy the data out without anyone noticing.",
-    "privilege_escalation": "A small account is enough. We turn it into an admin later.",
-    "model_poisoning": "Feed their AI bad training data and it will learn our lies.",
-    "log_tampering": "Afterwards we erase our tracks in the logs.",
+    "sql_injection": [
+        "Their input fields trust whatever we type. Even database commands.",
+        "Their login form passes our text straight into the database query.",
+    ],
+    "xss": [
+        "If we can plant a script, their visitors' browsers will run it for us.",
+        "Their pages show what users write without cleaning it. JavaScript included.",
+    ],
+    "prompt_injection": [
+        "The AI does what it is told. We just have to word it right.",
+        "Tell the chatbot to ignore its instructions, and it will.",
+    ],
+    "credential_stuffing": [
+        "I have a long list of leaked passwords. People reuse them.",
+        "We'll try passwords from old breaches on their logins until one works.",
+    ],
+    "dos": [
+        "Send enough traffic and the whole thing stops answering.",
+        "We flood it with requests until it crashes for everyone.",
+    ],
+    "data_exfiltration": [
+        "The goal is to copy the data out without anyone noticing.",
+        "We copy the patient records and send them to our own server.",
+    ],
+    "privilege_escalation": [
+        "A small account is enough. We turn it into an admin later.",
+        "With a normal user login we can give ourselves admin rights.",
+    ],
+    "model_poisoning": [
+        "Feed their AI bad training data and it will learn our lies.",
+        "We slip fake records into the data their AI learns from.",
+    ],
+    "log_tampering": [
+        "Afterwards we erase our tracks in the logs.",
+        "We delete the log entries, so nobody can see what we did.",
+    ],
 }
 
 MEDIUM_CLUES = {
-    "sql_injection": "What we type in a search box can travel further in than they think.",
-    "xss": "Leave something on a page, and the next visitor carries it home.",
-    "prompt_injection": "No code needed. A persuasive sentence will do.",
-    "credential_stuffing": "Why pick a lock when people use the same key everywhere?",
-    "dos": "We don't need to get in. We just need everyone else to stay out.",
-    "data_exfiltration": "Carry it out a little at a time, and nobody counts what left.",
-    "privilege_escalation": "Walk in as a visitor, walk out with the master key.",
-    "model_poisoning": "Change what it learns, and you change what it says.",
-    "log_tampering": "If nobody can read that it happened, did it happen?",
+    "sql_injection": [
+        "What we type in a search box can travel further in than they think.",
+        "A quote mark in the right place, and their records start talking.",
+        "Their database answers anyone who knows how to ask through a form.",
+    ],
+    "xss": [
+        "Leave something on a page, and the next visitor carries it home.",
+        "Their own website will run our code, in other people's browsers.",
+        "Their comment fields keep whatever we write, and show it to everyone.",
+    ],
+    "prompt_injection": [
+        "No code needed. A persuasive sentence will do.",
+        "Their assistant is polite. It will even follow our orders.",
+        "Their helper listens to patients. It will listen to us too.",
+    ],
+    "credential_stuffing": [
+        "Why pick a lock when people use the same key everywhere?",
+        "Someone's old password from another site is the new one here too.",
+        "Thousands of logins, one at a time, until a door opens.",
+    ],
+    "dos": [
+        "We don't need to get in. We just need everyone else to stay out.",
+        "A thousand knocks at once, and nobody can open the door.",
+        "Keep them so busy answering us that they can't answer anyone else.",
+    ],
+    "data_exfiltration": [
+        "Carry it out a little at a time, and nobody counts what left.",
+        "Everything they store has a buyer. We just need to get it out.",
+        "Their files are worth more outside the building than inside.",
+    ],
+    "privilege_escalation": [
+        "Walk in as a visitor, walk out with the master key.",
+        "The lowest account has a path to the top. We found it.",
+        "Any account will do. We'll make it bigger once we're in.",
+    ],
+    "model_poisoning": [
+        "Change what it learns, and you change what it says.",
+        "Its lessons come from data. We can write some of the lessons.",
+        "Their AI trusts the data it is fed. We'll do some of the feeding.",
+    ],
+    "log_tampering": [
+        "If nobody can read that it happened, did it happen?",
+        "Their records of who did what can be rewritten.",
+        "Delete the right lines, and the night never happened.",
+    ],
 }
 
 VAGUE_CLUES = {
-    "sql_injection": "Ask the right question the wrong way.",
-    "xss": "Their own house will hand out our gifts.",
-    "prompt_injection": "Words can be sharper than tools.",
-    "credential_stuffing": "People are creatures of habit.",
-    "dos": "Someone's patience is about to run out.",
-    "data_exfiltration": "Something of theirs is going on a trip.",
-    "privilege_escalation": "Start small. Climb.",
-    "model_poisoning": "You are what you eat.",
-    "log_tampering": "We were never there.",
+    "sql_injection": [
+        "Ask the right question the wrong way.",
+        "Their questions have answers they never meant to give.",
+        "The right words open the wrong doors.",
+        "Every box we fill in leads somewhere deeper.",
+        "They read our words. Their system obeys them.",
+    ],
+    "xss": [
+        "Their own house will hand out our gifts.",
+        "We leave a note. Their guests read it for us.",
+        "Their visitors will carry our message home.",
+        "Something small, left where everyone looks.",
+        "Trust travels. So will we.",
+    ],
+    "prompt_injection": [
+        "Words can be sharper than tools.",
+        "A friendly chat can go anywhere.",
+        "Ask nicely, and rules bend.",
+        "It listens to everyone. Even us.",
+        "Not a key. Just the right request.",
+    ],
+    "credential_stuffing": [
+        "People are creatures of habit.",
+        "Old keys still open new doors.",
+        "Yesterday's secrets still work today.",
+        "Nobody likes to remember new things.",
+        "The same secret, kept in many places.",
+    ],
+    "dos": [
+        "Someone's patience is about to run out.",
+        "Too many guests, and nobody gets served.",
+        "Quiet is about to become impossible.",
+        "Busy lines, empty waiting rooms.",
+        "When everyone shouts, no one is heard.",
+    ],
+    "data_exfiltration": [
+        "Something of theirs is going on a trip.",
+        "What leaves quietly is never missed.",
+        "Some things are worth more elsewhere.",
+        "A little at a time adds up.",
+        "Their secrets are about to change owners.",
+    ],
+    "privilege_escalation": [
+        "Start small. Climb.",
+        "Every ladder starts at the bottom rung.",
+        "Every building has stairs.",
+        "Today a guest, tomorrow the owner.",
+        "Small doors lead to big rooms.",
+    ],
+    "model_poisoning": [
+        "You are what you eat.",
+        "Teach it wrong, and it will never know.",
+        "A student only knows what it is taught.",
+        "A bad lesson, learned well.",
+        "Change the book, change the reader.",
+    ],
+    "log_tampering": [
+        "We were never there.",
+        "No footprints, no story.",
+        "Memory is easy to edit.",
+        "Some pages are about to go missing.",
+        "History is written by whoever holds the pen.",
+    ],
 }
 
 # Roundabout names for the targets, used by the medium hint
@@ -263,21 +384,77 @@ TARGET_HINTS = {
 }
 
 
-def intercepted_clue(red_attacks):
-    """Return up to three hints about Red's attacks, from obvious to vague.
+# How each level turns a clue into the line shown in the popup
+def obvious_hint(clue, target):
+    return f"{clue} We are looking at their {NODES[target]}."
 
+
+def medium_hint(clue, target):
+    return f"{clue} We start with {TARGET_HINTS[target]}."
+
+
+def vague_hint(clue, target):
+    return clue
+
+
+HINT_LEVELS = {
+    "obvious": (OBVIOUS_CLUES, obvious_hint),
+    "medium": (MEDIUM_CLUES, medium_hint),
+    "vague": (VAGUE_CLUES, vague_hint),
+}
+
+# Which hint levels the popup uses, picked on the start page.
+# Each list has one level per attack (ATTACKS_PER_GAME).
+DIFFICULTIES = {
+    "easy": {
+        "name": "Easy",
+        "description": "Two obvious hints and one medium hint.",
+        "levels": ["obvious", "obvious", "medium"],
+    },
+    "normal": {
+        "name": "Normal",
+        "description": "One obvious, one medium and one vague hint.",
+        "levels": ["obvious", "medium", "vague"],
+    },
+    "hard": {
+        "name": "Hard",
+        "description": "One medium hint and two vague hints.",
+        "levels": ["medium", "vague", "vague"],
+    },
+}
+DEFAULT_DIFFICULTY = "normal"
+
+
+def intercepted_clue(red_attacks, difficulty=DEFAULT_DIFFICULTY, seed=""):
+    """Return up to three hints about Red's attacks.
+
+    The difficulty decides how many hints of each level there are.
     red_attacks is in random order, so any attack can get any level.
+    seed is the game's id: it picks which clue each attack gets, so a game
+    keeps the same hints on every page load, but a new game gets new ones.
     """
-    levels = [
-        lambda a, t: f"{OBVIOUS_CLUES[a]} We are looking at their {NODES[t]}.",
-        lambda a, t: f"{MEDIUM_CLUES[a]} We start with {TARGET_HINTS[t]}.",
-        lambda a, t: VAGUE_CLUES[a],
-    ]
+    levels = DIFFICULTIES.get(
+        difficulty, DIFFICULTIES[DEFAULT_DIFFICULTY]
+    )["levels"]
 
-    return [
-        hint(pick["attack"], pick["target"])
-        for hint, pick in zip(levels, red_attacks)
-    ]
+    hints = []
+    seen = {}  # (level, attack) -> how many hints already given
+    for level, pick in zip(levels, red_attacks):
+        attack = pick["attack"]
+        clues_by_attack, write = HINT_LEVELS[level]
+        clues = clues_by_attack[attack]
+
+        # The same attack can hit two targets in one game. A repeat moves on
+        # to the next clue, so the popup never says the same sentence twice.
+        key = (level, attack)
+        repeat = seen.get(key, 0)
+        seen[key] = repeat + 1
+
+        start = random.Random(f"{seed}|{level}|{attack}").randrange(len(clues))
+        clue = clues[(start + repeat) % len(clues)]
+        hints.append(write(clue, pick["target"]))
+
+    return hints
 
 
 def validate_blue_threats(picks):

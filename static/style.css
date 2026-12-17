@@ -232,6 +232,67 @@ p {
     margin-bottom: 26px;
 }
 
+/* Easy / Normal / Hard toggle on the start page */
+.difficulty {
+    border: 0;
+    padding: 0;
+    margin: 0 0 22px;
+}
+
+.difficulty legend {
+    font-family: "IBM Plex Mono", "Courier New", monospace;
+    color: var(--sign);
+    margin-bottom: 8px;
+}
+
+.difficulty-options {
+    display: inline-flex;
+    border: 2px solid #3d5a6e;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.difficulty-options label {
+    cursor: pointer;
+}
+
+.difficulty-options input {
+    position: absolute;
+    opacity: 0;
+}
+
+.difficulty-options span {
+    display: block;
+    padding: 8px 20px;
+    font-size: 17px;
+    color: #c3d3dc;
+}
+
+.difficulty-options label + label span {
+    border-left: 2px solid #3d5a6e;
+}
+
+.difficulty-options label:hover span {
+    background: #1d3140;
+}
+
+.difficulty-options input:checked + span {
+    background: var(--sign);
+    color: #14222e;
+    font-weight: 700;
+}
+
+.difficulty-options input:focus-visible + span {
+    outline: 3px solid var(--sign);
+    outline-offset: -5px;
+}
+
+.difficulty-note {
+    margin: 8px 0 0;
+    font-size: 15px;
+    color: #9fb4c0;
+}
+
 .hero .lock-button {
     font-size: 20px;
     padding: 14px 34px;
@@ -292,6 +353,16 @@ p {
 
 .intercept b {
     color: #b3a2a0;
+}
+
+/* What the friend writes before passing the chat on */
+.intercept .intercept-note {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #45373b;
+    font-family: "Atkinson Hyperlegible", Verdana, sans-serif;
+    font-style: italic;
+    color: #d8c9c6;
 }
 
 /* The same chat as a popup during threat modelling */
