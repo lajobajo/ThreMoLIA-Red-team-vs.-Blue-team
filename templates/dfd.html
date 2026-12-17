@@ -335,6 +335,17 @@
     </div>
 </div>
 
+<!-- First-time quiz: you have to read the diagram before you can defend it -->
+<dialog class="quiz-dialog" id="dfd-quiz" aria-labelledby="quiz-title">
+    <p class="quiz-step" id="quiz-step"></p>
+    <h2 id="quiz-title">Learn the diagram</h2>
+    <p class="quiz-intro">Before you defend the hospital, a quick check that you can read the data flow diagram. Answer each question to continue.</p>
+    <p class="quiz-question" id="quiz-question"></p>
+    <div class="quiz-options" id="quiz-options"></div>
+    <p class="quiz-feedback" id="quiz-feedback" hidden></p>
+    <button type="button" class="dfd-button quiz-next" id="quiz-next" hidden>Next</button>
+</dialog>
+
 <!-- Pop-up with one component's details -->
 <dialog class="component-popup" id="component-popup" aria-labelledby="popup-title">
     <div class="popup-content"></div>
@@ -458,6 +469,116 @@
             counts[threat.target] = (counts[threat.target] || 0) + 1;
         }
         showBadges(counts);
+    }
+</script>
+
+<script>
+    // Intro quiz: shown the first time the DFD is opened this session.
+    // It has to be finished before the player can use the diagram.
+    const quiz = document.querySelector("#dfd-quiz");
+
+    if (quiz && !sessionStorage.getItem("dfd-quiz-done")) {
+        const questions = [
+            {
+                q: "A square like \"Patient\" or \"Email / SMS Gateway\" is an external entity. What does that mean?",
+                options: [
+                    "A person or system outside the hospital's control",
+                    "A place where data is stored",
+                    "A step that processes data",
+                ],
+                correct: 0,
+                why: "External entities sit outside your control, so anything coming from them has to be checked before it is trusted.",
+            },
+            {
+                q: "A circle like \"Backend API\" or \"Auth Service\" is a process. A process is...",
+                options: [
+                    "Data sitting at rest",
+                    "A step that receives, transforms or acts on data",
+                    "The line around a trust zone",
+                ],
+                correct: 1,
+                why: "A process does work on data: it takes input, does something with it, and passes it on.",
+            },
+            {
+                q: "The \"Bookings Database\" is drawn as a data store. A data store is...",
+                options: [
+                    "Where data is kept so it can be read or written later",
+                    "A person using the system",
+                    "A network cable",
+                ],
+                correct: 0,
+                why: "Data stores hold the valuable data. Here that is the patient booking records an attacker would want.",
+            },
+            {
+                q: "The dashed areas are trust boundaries. Why do they matter?",
+                options: [
+                    "They make the diagram look nicer",
+                    "They show where data crosses between zones of different trust and must be checked",
+                    "They mark where the internet cable enters the building",
+                ],
+                correct: 1,
+                why: "Each time data crosses a trust boundary, say from the public internet into the hospital network, it has to be authenticated and validated.",
+            },
+        ];
+
+        let current = 0;
+        const stepEl = quiz.querySelector("#quiz-step");
+        const questionEl = quiz.querySelector("#quiz-question");
+        const optionsEl = quiz.querySelector("#quiz-options");
+        const feedbackEl = quiz.querySelector("#quiz-feedback");
+        const nextEl = quiz.querySelector("#quiz-next");
+
+        const render = () => {
+            const item = questions[current];
+            stepEl.textContent = `Question ${current + 1} of ${questions.length}`;
+            questionEl.textContent = item.q;
+            feedbackEl.hidden = true;
+            nextEl.hidden = true;
+            optionsEl.innerHTML = "";
+
+            item.options.forEach((text, index) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "quiz-option";
+                button.textContent = text;
+                button.addEventListener("click", () => choose(index, button));
+                optionsEl.append(button);
+            });
+        };
+
+        const choose = (index, button) => {
+            const item = questions[current];
+
+            if (index === item.correct) {
+                optionsEl.querySelectorAll(".quiz-option").forEach((b) => (b.disabled = true));
+                button.classList.add("correct");
+                feedbackEl.textContent = item.why;
+                feedbackEl.hidden = false;
+                nextEl.textContent = current === questions.length - 1 ? "Start threat modelling" : "Next";
+                nextEl.hidden = false;
+            } else {
+                button.classList.add("wrong");
+                button.disabled = true;
+                feedbackEl.textContent = "Not quite. Try another answer.";
+                feedbackEl.hidden = false;
+            }
+        };
+
+        nextEl.addEventListener("click", () => {
+            if (current === questions.length - 1) {
+                sessionStorage.setItem("dfd-quiz-done", "1");
+                quiz.close();
+                return;
+            }
+            current++;
+            render();
+        });
+
+        // No skipping: Escape (and backdrop) can't close it
+        quiz.addEventListener("cancel", (event) => event.preventDefault());
+
+        render();
+        quiz.showModal();
     }
 </script>
 

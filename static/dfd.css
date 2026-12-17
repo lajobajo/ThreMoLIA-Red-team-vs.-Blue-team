@@ -727,3 +727,103 @@ body.side-red .component-popup h2 {
     left: 50%;
     transform: translateX(-50%);
 }
+
+/* Intro quiz shown the first time the DFD is opened */
+.quiz-dialog {
+    box-sizing: border-box;
+    width: min(520px, calc(100vw - 32px));
+    padding: 24px 24px 20px;
+    border: 1px solid var(--rule);
+    border-top: 6px solid var(--blue);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.quiz-dialog::backdrop {
+    background: rgba(28, 43, 46, 0.55);
+}
+
+.quiz-dialog h2 {
+    margin: 0 0 10px;
+    color: var(--blue);
+}
+
+.quiz-step {
+    margin: 0 0 4px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.quiz-intro {
+    margin: 0 0 16px;
+    color: var(--muted);
+}
+
+.quiz-question {
+    margin: 0 0 14px;
+    font-weight: 700;
+}
+
+.quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.quiz-option {
+    text-align: left;
+    padding: 12px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.quiz-option:hover:not(:disabled) {
+    border-color: var(--blue);
+    background: var(--blue-tint);
+}
+
+.quiz-option:disabled {
+    cursor: default;
+}
+
+.quiz-option.correct {
+    border-color: var(--go);
+    background: var(--blue-tint);
+    font-weight: 700;
+}
+
+.quiz-option.wrong {
+    border-color: var(--red);
+    background: var(--red-tint);
+}
+
+.quiz-feedback {
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-left: 4px solid var(--blue);
+    background: var(--tint);
+    color: var(--ink);
+}
+
+.quiz-next {
+    margin-top: 16px;
+}
+
+body.side-red .quiz-dialog {
+    border-top-color: var(--red);
+}
+
+body.side-red .quiz-dialog h2 {
+    color: var(--red);
+}
+
+/* hidden must win over the .dfd-button display rule */
+.quiz-dialog [hidden] {
+    display: none;
+}
